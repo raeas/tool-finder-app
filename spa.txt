@@ -1,0 +1,212 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+// FULL MULTI-PAGE PROTOTYPE
+export default function App() {
+  const [screen, setScreen] = useState("home");
+  const [selectedTool, setSelectedTool] = useState(null);
+
+  const tools = [
+    { id: 1, name: "Power Drill", owner: "Sam", price: 5, deposit: 20, distance: "0.5 mi", desc: "Good drill with battery.", img: "" },
+    { id: 2, name: "Hammer", owner: "Alex", price: 0, deposit: 0, distance: "0.2 mi", desc: "Solid hammer.", img: "" },
+    { id: 3, name: "Ladder", owner: "Jamie", price: 10, deposit: 15, distance: "1.0 mi", desc: "8 ft ladder.", img: "" }
+  ];
+
+  function go(screen, tool) {
+    if (tool) setSelectedTool(tool);
+    setScreen(screen);
+  }
+
+  return (
+    <div className="p-6 space-y-6 max-w-lg mx-auto">
+      {screen === "home" && <Home onNavigate={go} />}
+      {screen === "search" && <Search tools={tools} onNavigate={go} />}
+      {screen === "tool" && <ToolDetail tool={selectedTool} onNavigate={go} />}
+      {screen === "request" && <Request tool={selectedTool} onNavigate={go} />}
+      {screen === "messages" && <Messages onNavigate={go} />}
+      {screen === "ownerRequests" && <OwnerRequests onNavigate={go} />}
+      {screen === "profile" && <Profile onNavigate={go} />}
+      {screen === "addTool" && <AddTool onNavigate={go} />}
+    </div>
+  );
+}
+
+// HOME
+function Home({ onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <CardContent className="space-y-4">
+        <h1 className="text-2xl font-bold">Town and Tool</h1>
+        <Button className="w-full" onClick={() => onNavigate("search")}>Search for Tools</Button>
+        <Button className="w-full" onClick={() => onNavigate("messages")}>Messages</Button>
+        <Button className="w-full" onClick={() => onNavigate("ownerRequests")}>Incoming Requests</Button>
+        <Button className="w-full" onClick={() => onNavigate("profile")}>My Profile</Button>
+        <Button className="w-full" onClick={() => onNavigate("addTool")}>Add a Tool</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+// SEARCH
+function Search({ tools, onNavigate }) {
+  return (
+    <div className="space-y-4">
+      <Input placeholder="Search for a tool..." />
+      {tools.map(t => (
+        <Card key={t.id} className="p-3 cursor-pointer" onClick={() => onNavigate("tool", t)}>
+          <p className="font-semibold">{t.name} — {t.price ? `$${t.price}/day` : "Free"}</p>
+          <p className="text-sm text-gray-600">{t.distance} — Owner: {t.owner}</p>
+        </Card>
+      ))}
+      <Button variant="secondary" onClick={() => onNavigate("home")}>Back</Button>
+    </div>
+  );
+}
+
+// TOOL DETAILS
+function ToolDetail({ tool, onNavigate }) {
+  if (!tool) return null;
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-bold">{tool.name}</h2>
+      <div className="h-32 bg-gray-200 rounded-xl flex items-center justify-center">Photo</div>
+      <p>{tool.desc}</p>
+      <p><strong>Price:</strong> {tool.price ? `$${tool.price}/day` : "Free"}</p>
+      <p><strong>Deposit:</strong> {tool.deposit ? `$${tool.deposit}` : "None"}</p>
+      <Button className="w-full" onClick={() => onNavigate("request", tool)}>Request Tool</Button>
+      <Button variant="secondary" className="w-full" onClick={() => onNavigate("search")}>Back</Button>
+    </Card>
+  );
+}
+
+// REQUEST FORM
+function Request({ tool, onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Request {tool.name}</h2>
+      <Input placeholder="Start date" />
+      <Input placeholder="End date" />
+      <Textarea placeholder="Message to owner..." />
+      <p><strong>Total:</strong> ${(tool.price || 0) + (tool.deposit || 0)}</p>
+      <Button className="w-full">Send Request</Button>
+      <Button variant="secondary" onClick={() => onNavigate("tool", tool)} className="w-full">Back</Button>
+    </Card>
+  );
+}
+
+// MESSAGES
+function Messages({ onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Messages</h2>
+      <Card className="p-3"><p>Sam: "You can pick it up at 4."</p></Card>
+      <Card className="p-3"><p>Alex: "Hammer is available."</p></Card>
+      <Button variant="secondary" onClick={() => onNavigate("home")}>Back</Button>
+    </Card>
+  );
+}
+
+// OWNER REQUESTS
+function OwnerRequests({ onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Incoming Requests</h2>
+      <Card className="p-3 space-y-2">
+        <p><strong>Jordan</strong> wants your Drill</p>
+        <p>Feb 5–7</p>
+        <Button>Accept</Button>
+        <Button variant="destructive">Reject</Button>
+      </Card>
+      <Button variant="secondary" onClick={() => onNavigate("home")}>Back</Button>
+    </Card>
+  );
+}
+
+// PROFILE
+function Profile({ onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">My Profile</h2>
+      <p><strong>Name:</strong> You</p>
+      <p><strong>Location:</strong> 0.4 mi radius</p>
+      <p><strong>Your Tools:</strong></p>
+      <ul className="list-disc pl-6 text-sm">
+        <li>Power Drill</li>
+        <li>Hammer</li>
+      </ul>
+      <Button className="w-full" onClick={() => onNavigate("addTool")}>Add Tool</Button>
+      <Button variant="secondary" onClick={() => onNavigate("home")}>Back</Button>
+    </Card>
+  );
+}
+
+// ADD TOOL
+function AddTool({ onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Add a Tool</h2>
+      <Input placeholder="Tool name" />
+      <Textarea placeholder="Description" />
+      <Input placeholder="Price per day (optional)" />
+      <Input placeholder="Deposit (optional)" />
+      <Button className="w-full">Save Tool</Button>
+      <Button variant="secondary" onClick={() => onNavigate("home")} className="w-full">Back</Button>
+    </Card>
+  );
+
+
+// --- LABOR SELECTION FLOW ---
+
+// Entry screen: explain labor option
+function LaborIntro({ tool, onNavigate }) {
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Hire Labor With This Tool</h2>
+      <p>The tool owner can also help you use the tool. Choose if you want help.</p>
+      <Button className="w-full" onClick={() => onNavigate("laborOptions", tool)}>See Labor Options</Button>
+      <Button variant="secondary" className="w-full" onClick={() => onNavigate("tool", tool)}>Back</Button>
+    </Card>
+  );
+}
+
+// Labor categories & pricing
+function LaborOptions({ tool, onNavigate }) {
+  const labor = [
+    { id: 1, type: "Setup Only", price: 15 },
+    { id: 2, type: "Help Using the Tool", price: 25 },
+    { id: 3, type: "Full Assistance", price: 40 }
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-semibold">Select Labor Option</h2>
+      {labor.map(l => (
+        <Card key={l.id} className="p-3 cursor-pointer" onClick={() => onNavigate("laborRequest", { tool, labor: l })}>
+          <p className="font-semibold">{l.type}</p>
+          <p className="text-sm text-gray-600">${l.price}</p>
+        </Card>
+      ))}
+      <Button variant="secondary" onClick={() => onNavigate("laborIntro", tool)}>Back</Button>
+    </div>
+  );
+}
+
+// Confirm labor + tool request
+function LaborRequest({ selection, onNavigate }) {
+  const { tool, labor } = selection;
+  return (
+    <Card className="p-4 space-y-4">
+      <h2 className="text-xl font-semibold">Confirm Labor + Tool</h2>
+      <p><strong>Tool:</strong> {tool.name}</p>
+      <p><strong>Labor:</strong> {labor.type}</p>
+      <p><strong>Total:</strong> ${(tool.price || 0) + (tool.deposit || 0) + labor.price}</p>
+      <Button className="w-full">Send Request</Button>
+      <Button variant="secondary" className="w-full" onClick={() => onNavigate("laborOptions", tool)}>Back</Button>
+    </Card>
+  );
+}
+
+}

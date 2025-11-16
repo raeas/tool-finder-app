@@ -329,7 +329,7 @@ function sendLaborRequest()
 .app-header h1 {
   margin: 0;
   font-size: 2.4rem;
-  font-family: 'Roca One', 'Inter', 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Fraunces', 'Inter', 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #004aad;
   letter-spacing: 0.04em;
 }
